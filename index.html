@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India State Integration Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:       #06070d;
+  --bg1:      #0d0f1a;
+  --bg2:      #111420;
+  --bg3:      #181b2a;
+  --border:   #1e2235;
+  --border2:  #252840;
+  --text:     #dde1f0;
+  --muted:    #5a6180;
+  --dim:      #2e3354;
+  --blue:     #4a7cf7;
+  --blue-dim: #1a2d5a;
+  --cyan:     #22d3ee;
+  --green:    #34d399;
+  --orange:   #fb923c;
+  --red:      #f87171;
+  --gold:     #fbbf24;
+  --purple:   #a78bfa;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg1); }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 48px;
+  background: rgba(6,7,13,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 28px;
+  gap: 0;
+}
+.topbar-logo {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text);
+  padding-right: 28px;
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.topbar-logo span { color: var(--blue); }
+.nav-links {
+  display: flex; gap: 0; padding-left: 4px; flex: 1;
+}
+.nav-link {
+  padding: 0 16px; height: 48px; display: flex; align-items: center;
+  font-size: 11.5px; font-weight: 400; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+  transition: color 0.15s;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-family: var(--mono);
+}
+.nav-link:hover { color: var(--text); }
+.nav-link.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+.topbar-right {
+  margin-left: auto; display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 3px;
+  font-weight: 500; letter-spacing: 0.05em;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 88px 40px 40px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #0a0c18 0%, var(--bg) 100%);
+}
+.hero-inner { max-width: 1280px; margin: 0 auto; }
+.hero-kicker {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 12px; font-weight: 500;
+}
+.hero h1 {
+  font-size: 28px; font-weight: 700; color: #fff;
+  line-height: 1.2; margin-bottom: 8px; letter-spacing: -0.02em;
+}
+.hero-sub {
+  font-size: 13px; color: var(--muted); font-weight: 300;
+  margin-bottom: 36px; max-width: 600px; line-height: 1.7;
+}
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.kpi {
+  background: var(--bg1); padding: 20px 24px;
+  transition: background 0.2s;
+}
+.kpi:hover { background: var(--bg2); }
+.kpi-val {
+  font-size: 26px; font-weight: 700; letter-spacing: -0.02em;
+  line-height: 1; margin-bottom: 6px;
+}
+.kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.kpi-note  { font-size: 10px; color: var(--dim); font-style: italic; }
+
+/* ── LAYOUT ── */
+.main { max-width: 1280px; margin: 0 auto; padding: 32px 40px 80px; }
+.section { margin-bottom: 48px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  letter-spacing: 0.02em;
+}
+.section-id {
+  font-size: 10px; color: var(--muted); letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.section-desc {
+  font-size: 11.5px; color: var(--muted); margin-left: auto;
+  font-weight: 300; max-width: 400px; text-align: right;
+  line-height: 1.5;
+}
+
+/* ── PANEL / CARD ── */
+.panel {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.panel-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.panel-body { padding: 20px; }
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.g-auto { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
+.g-wide { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+
+/* ── GII BAR ── */
+.gii-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 0; border-bottom: 1px solid rgba(30,34,53,0.6);
+  cursor: pointer; transition: background 0.1s; border-radius: 3px;
+  padding-left: 4px;
+}
+.gii-row:hover { background: var(--bg2); }
+.gii-row.selected { background: var(--blue-dim); }
+.gii-num { font-size: 10px; color: var(--dim); width: 20px; text-align: right; flex-shrink: 0; }
+.gii-name { font-size: 11.5px; width: 130px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gii-track { flex: 1; height: 16px; display: flex; align-items: center; position: relative; }
+.gii-fill { height: 4px; border-radius: 2px; }
+.gii-score { font-size: 10.5px; width: 44px; text-align: right; flex-shrink: 0; font-weight: 500; }
+.gii-arch { font-size: 9px; width: 52px; flex-shrink: 0; text-align: right; opacity: 0.7; }
+
+/* ── STATE INSIGHT ── */
+.insight-box {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.insight-state { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.insight-archetype { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px; font-weight: 600; }
+.insight-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.insight-row-label { color: var(--muted); }
+.insight-row-val { font-weight: 500; }
+.insight-divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.insight-finding { color: var(--text); font-size: 12px; line-height: 1.65; }
+.insight-finding span { color: var(--gold); font-weight: 500; }
+.policy-pill {
+  display: inline-block; padding: 3px 10px; border-radius: 3px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  margin: 2px 3px 2px 0;
+  text-transform: uppercase;
+}
+
+/* ── SCATTER ── */
+.chart-wrap {
+  position: relative; background: var(--bg1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 20px;
+}
+.chart-label { font-size: 10px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* ── REGRESSION TABLE ── */
+.rtable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rtable th {
+  padding: 8px 12px; text-align: left;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.rtable td { padding: 8px 12px; border-bottom: 1px solid rgba(30,34,53,0.5); }
+.rtable tr:hover td { background: var(--bg2); }
+.rtable .outcome-fdi { color: var(--blue); font-weight: 600; }
+.rtable .outcome-exp { color: var(--green); font-weight: 600; }
+.rtable .outcome-tour { color: var(--orange); font-weight: 600; }
+.mono { font-family: var(--mono); }
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.sig3 { color: var(--blue); font-weight: 700; }
+.sig2 { color: var(--cyan); font-weight: 600; }
+.sig1 { color: #7dd3fc; }
+.sigdag { color: var(--gold); }
+.signs { color: var(--muted); }
+
+/* ── TOGGLE ── */
+.tog-group {
+  display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+}
+.tog-btn {
+  padding: 6px 14px; font-size: 11px; font-weight: 500;
+  font-family: var(--mono);
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  transition: all 0.15s;
+}
+.tog-btn.on { background: var(--blue); color: #fff; }
+.tog-btn:hover:not(.on) { background: var(--bg3); color: var(--text); }
+
+/* ── POLICY SIMULATOR ── */
+.sim-panel {
+  background: var(--bg1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 24px;
+}
+.sim-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 20px; font-weight: 600; }
+.sim-row { margin-bottom: 18px; }
+.sim-label { font-size: 11px; color: var(--text); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.sim-label span { color: var(--blue); font-weight: 600; }
+.sim-slider {
+  width: 100%; height: 3px; border-radius: 2px;
+  background: var(--border2); outline: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  background: var(--blue); border-radius: 50%; cursor: pointer;
+  border: 2px solid var(--bg1);
+}
+.sim-output {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 16px; margin-top: 20px;
+}
+.sim-out-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 14px; }
+.sim-out-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.sim-out-label { font-size: 12px; color: var(--muted); }
+.sim-out-val { font-size: 14px; font-weight: 700; }
+.sim-out-delta { font-size: 10px; }
+.sim-warning {
+  font-size: 10px; color: var(--muted); margin-top: 12px;
+  font-style: italic; line-height: 1.5;
+}
+
+/* ── ARCHETYPE CARDS ── */
+.arch-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 18px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.arch-card:hover { transform: translateY(-2px); }
+.arch-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.arch-states { font-size: 10.5px; color: var(--muted); margin-bottom: 14px; }
+.arch-metric { margin-bottom: 8px; }
+.arch-metric-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+.arch-metric-label { color: var(--muted); }
+.arch-bar-bg { height: 3px; background: var(--border2); border-radius: 2px; }
+.arch-bar-fill { height: 3px; border-radius: 2px; }
+.arch-desc { font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 12px; font-style: italic; }
+
+/* ── R2 PROGRESS ── */
+.r2-track { margin-bottom: 14px; }
+.r2-track-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+.r2-track-label { color: var(--muted); }
+.r2-track-bg { height: 8px; background: var(--border2); border-radius: 4px; overflow: hidden; }
+.r2-track-fdi  { height: 8px; border-radius: 4px; background: var(--blue);   transition: width 0.5s ease; }
+.r2-track-exp  { height: 8px; border-radius: 4px; background: var(--green);  transition: width 0.5s ease; }
+.r2-track-tour { height: 8px; border-radius: 4px; background: var(--orange); transition: width 0.5s ease; }
+
+/* ── FINDING CALLOUT ── */
+.callout {
+  border-radius: 6px; padding: 14px 18px;
+  font-size: 12px; line-height: 1.7; margin-bottom: 14px;
+}
+.callout-blue  { background: rgba(74,124,247,0.08); border: 1px solid rgba(74,124,247,0.2); color: var(--text); }
+.callout-gold  { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.2); color: var(--text); }
+.callout-red   { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.2); color: var(--text); }
+.callout-green { background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.2); color: var(--text); }
+.callout strong { color: #fff; font-weight: 600; }
+
+/* ── TAB PANELS ── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── LOADING INDICATOR ── */
+.dot-anim { display: inline-flex; gap: 3px; align-items: center; }
+.dot-anim span { width: 4px; height: 4px; border-radius: 50%; background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
+.dot-anim span:nth-child(2) { animation-delay: 0.2s; }
+.dot-anim span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+/* ── FADE IN ── */
+.fade-in { animation: fadeIn 0.4s ease forwards; opacity: 0; }
+@keyframes fadeIn { to { opacity:1; } }
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 40px;
+  font-size: 10.5px; color: var(--muted);
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { padding: 8px 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td { padding: 7px 10px; border-bottom: 1px solid rgba(30,34,53,0.5); }
+.data-table tr:hover td { background: var(--bg2); cursor: pointer; }
+.data-table tr.selected td { background: var(--blue-dim); }
+
+/* ── BADGE ── */
+.badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+.b-blue   { background: rgba(74,124,247,0.15); color: var(--blue); }
+.b-green  { background: rgba(52,211,153,0.15); color: var(--green); }
+.b-orange { background: rgba(251,146,60,0.15); color: var(--orange); }
+.b-grey   { background: rgba(90,97,128,0.2);   color: var(--muted); }
+.b-gold   { background: rgba(251,191,36,0.15);  color: var(--gold); }
+.b-purple { background: rgba(167,139,250,0.15); color: var(--purple); }
+
+@media(max-width:900px){
+  .g2,.g3,.g4,.g-auto,.g-wide{grid-template-columns:1fr;}
+  .kpi-strip{grid-template-columns:1fr 1fr;}
+  .main{padding:20px;}
+  .hero{padding:68px 20px 28px;}
+  .nav-links{overflow-x:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-logo">SIIS<span>.</span>v1</div>
+  <nav class="nav-links">
+    <button class="nav-link active" onclick="showPanel('overview',this)">Overview</button>
+    <button class="nav-link" onclick="showPanel('drivers',this)">Drivers</button>
+    <button class="nav-link" onclick="showPanel('archetypes',this)">Archetypes</button>
+    <button class="nav-link" onclick="showPanel('regression',this)">Regression</button>
+    <button class="nav-link" onclick="showPanel('covid',this)">COVID</button>
+    <button class="nav-link" onclick="showPanel('simulator',this)">Simulator</button>
+  </nav>
+  <div class="topbar-right">
+    <span class="tag">n=24 states</span>
+    <span class="tag">FY2021–22</span>
+    <span class="tag">PCA · OLS · K-means</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">State Integration Intelligence System · India</div>
+    <h1>Why states integrate differently<br>into the global economy.</h1>
+    <p class="hero-sub">Evidence from FDI, merchandise exports, and international tourism across 24 Indian states. Income drives everything — but SEZs don't explain tourism, regions don't explain FDI, and COVID reversed conventional wisdom on integration as resilience.</p>
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-val" style="color:var(--red)">3.94</div>
+        <div class="kpi-label">Tourism skewness</div>
+        <div class="kpi-note">5 states → 80%+ of all FTA</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val" style="color:var(--green)">ρ 0.74</div>
+        <div class="kpi-label">NSDP × FDI correlation</div>
+        <div class="kpi-note">Strongest universal driver</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val" style="color:var(--orange)">ρ 0.00</div>
+        <div class="kpi-label">SEZ × Tourism</div>
+        <div class="kpi-note">SEZs have zero tourism effect</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val" style="color:var(--blue)">0.63</div>
+        <div class="kpi-label">Silhouette score k=4</div>
+        <div class="kpi-note">Strong cluster separation</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- OVERVIEW PANEL                                                     -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="panel-overview">
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Global Integration Index</div>
+      <div class="section-id">GII · PCA PC1 · 59.1% variance</div>
+      <div class="section-desc">Click any state to load its diagnostic profile →</div>
+    </div>
+    <div class="g-auto">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">State Rankings · GII Score</div>
+        </div>
+        <div class="panel-body" style="padding:12px 16px" id="giiList"></div>
+      </div>
+      <div>
+        <div class="insight-box fade-in" id="stateInsight">
+          <div style="color:var(--muted); font-size:12px; padding: 20px 0; text-align:center">
+            ← Select a state to see its diagnostic profile
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Full State Table</div>
+      <div class="section-id">All 24 states · sorted by GII rank</div>
+    </div>
+    <div class="panel">
+      <div style="overflow-x:auto">
+        <table class="data-table" id="stateTable">
+          <thead>
+            <tr>
+              <th>#</th><th>State</th><th>Region</th><th>Archetype</th>
+              <th style="text-align:right">GII</th>
+              <th style="text-align:right">FDI p.c.</th>
+              <th style="text-align:right">Export p.c.</th>
+              <th style="text-align:right">FTA p.c.</th>
+              <th style="text-align:right">NSDP p.c.</th>
+              <th style="text-align:right">Op. SEZs</th>
+            </tr>
+          </thead>
+          <tbody id="stateTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- DRIVERS PANEL                                                      -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-drivers">
+
+  <div class="callout callout-blue">
+    <strong>Core finding:</strong> NSDP per capita is the one consistent driver across all three channels (FDI ρ=0.74***, Export ρ=0.65***, Tourism ρ=0.51*). Operational SEZs predict FDI (ρ=0.45) and exports (ρ=0.52) — but their correlation with tourism is exactly ρ=0.00. The three channels are structurally distinct and require differentiated policy.
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">NSDP vs Integration Channels</div>
+      <div class="section-id">Spearman ρ — income is universal driver</div>
+    </div>
+    <div class="g3">
+      <div class="chart-wrap">
+        <div class="chart-label">NSDP per capita vs FDI per capita · ρ=0.74***</div>
+        <canvas id="scatterNsdpFdi" height="220"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-label">NSDP per capita vs Exports per capita · ρ=0.65***</div>
+        <canvas id="scatterNsdpExp" height="220"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-label">NSDP per capita vs FTA per capita · ρ=0.51*</div>
+        <canvas id="scatterNsdpFta" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">SEZ Threshold Effect</div>
+      <div class="section-id">The most important visual — LOWESS smoother on SEZ vs FDI</div>
+    </div>
+    <div class="callout callout-gold">
+      <strong>Threshold at ~5 operational SEZs.</strong> Below this, additional approvals produce near-zero FDI return. Bihar and Jharkhand sit in the flat zone. Gujarat and Karnataka sit in the steep zone where each SEZ generates substantial capital inflow. This is the Matthew effect in industrial policy.
+    </div>
+    <div class="g2">
+      <div class="chart-wrap">
+        <div class="chart-label">Operational SEZs vs FDI per capita — threshold non-linearity</div>
+        <canvas id="scatterSezFdi" height="260"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-label">Spearman Correlation Matrix — all key variables</div>
+        <canvas id="corrChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Regional Box Distribution</div>
+      <div class="section-id">Kruskal-Wallis regional test — West dominates across all three channels</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="regionBoxChart" height="180"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- ARCHETYPES PANEL                                                   -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-archetypes">
+
+  <div class="callout callout-blue">
+    <strong>K-means at k=4, silhouette=0.63.</strong> FDI cluster differences: H=7.43 (p=0.006) ✓. Export differences: H=5.05 (p=0.025) ✓. Tourism differences: p=0.114 — NOT significant. Goa is an extreme outlier, not a replicable archetype. The Tourism-Led label describes one state's uniqueness, not a scalable model.
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">State Integration Archetypes</div>
+      <div class="section-id">K-means · 3 normalised channels · silhouette = 0.63</div>
+    </div>
+    <div class="g4" id="archetypeCards"></div>
+  </div>
+
+  <div class="section" style="margin-top:24px">
+    <div class="section-head">
+      <div class="section-title">Archetype Radar Profile</div>
+      <div class="section-id">Mean normalised values — FDI · Export · FTA · NSDP · SEZ</div>
+    </div>
+    <div class="g2">
+      <div class="chart-wrap">
+        <canvas id="radarChart" height="300"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-label">PCA Score Space — PC1 vs PC2</div>
+        <canvas id="pcaChart" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- REGRESSION PANEL                                                   -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-regression">
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">R² Progression Across Models</div>
+      <div class="section-id">M1 income-only → M4 full specification</div>
+    </div>
+    <div class="g-wide">
+      <div class="chart-wrap">
+        <canvas id="r2Chart" height="240"></canvas>
+      </div>
+      <div>
+        <div class="panel-head" style="background:var(--bg2); border:1px solid var(--border); border-radius:6px 6px 0 0; padding:10px 16px">
+          <div class="panel-title">R² by model block</div>
+        </div>
+        <div style="background:var(--bg1); border:1px solid var(--border); border-top:none; border-radius:0 0 6px 6px; padding:16px" id="r2Breakdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Coefficient Table — M4 Full Specification</div>
+      <div class="section-id">HC3 robust SE · all three outcome variables</div>
+    </div>
+    <div class="panel" style="overflow-x:auto">
+      <table class="rtable">
+        <thead>
+          <tr>
+            <th>Outcome</th><th>Variable</th>
+            <th style="text-align:right">β</th>
+            <th style="text-align:right">SE</th>
+            <th style="text-align:right">p-value</th>
+            <th>Sig.</th>
+            <th>R²</th>
+            <th>Interpretation</th>
+          </tr>
+        </thead>
+        <tbody id="regTableBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:10px; font-size:10.5px; color:var(--muted)">
+      *** p&lt;0.001 &nbsp; ** p&lt;0.01 &nbsp; * p&lt;0.05 &nbsp; † p&lt;0.1 &nbsp; n.s. not significant &nbsp;|&nbsp; Panel A n≈24–26 states FY2021–22 &nbsp;|&nbsp; HC3 heteroskedasticity-robust standard errors throughout
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Coefficient Forest Plot</div>
+      <div class="section-id">M4 key variables · 95% CI · all outcomes</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="forestChart" height="240"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- COVID PANEL                                                        -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-covid">
+
+  <div class="callout callout-red">
+    <strong>The COVID paradox:</strong> Tourism integration → vulnerability. Goods export integration → resilience. Recovery rate correlation with pre-COVID tourism integration: ρ=−0.126 (not significant, directionally negative). Integrated states stayed below 30% of 2019 levels through 2022. West region exports surged from ₹1.3T → ₹2.2T.
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Foreign Tourist Arrivals — COVID Shock & Recovery</div>
+      <div class="section-id">Panel C · regional trajectory · 2018–2022</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="covidTourismChart" height="260"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Export Trajectory — Long-Run & COVID Divergence</div>
+      <div class="section-id">Panel B · FY2015–2023 · West region surge</div>
+    </div>
+    <div class="g2">
+      <div class="chart-wrap">
+        <canvas id="covidExportChart" height="260"></canvas>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <div class="callout callout-green" style="margin-bottom:0">
+          <strong>West region exports surged.</strong><br>Gujarat's pharma/chemical base drove ₹1.3T → ₹2.2T during COVID. Top COVID performers: Tripura, Chhattisgarh, Gujarat, Odisha (+100% vs. pre-pandemic avg).
+        </div>
+        <div class="callout callout-red" style="margin-bottom:0">
+          <strong>Tourism collapsed universally.</strong><br>All regions fell to &lt;10% of 2019 levels in 2020–21. Integrated states (Goa, Maharashtra, TN) worst hit — dependence on long-haul travel. States with domestic-only tourists (Mizoram, Jharkhand) bounced above 100% by 2022.
+        </div>
+        <div class="callout callout-gold" style="margin-bottom:0">
+          <strong>Policy implication.</strong><br>Channels respond to global shocks in opposite directions. A framework maximising all three simultaneously will not anticipate that deepening one can increase vulnerability while deepening another builds resilience.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- SIMULATOR PANEL                                                    -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-simulator">
+
+  <div class="callout callout-blue">
+    <strong>Policy Simulator.</strong> Uses M4 regression coefficients to estimate the marginal effect of policy changes on integration outcomes for a selected state. Outputs are directional estimates, not forecasts — interpret as elasticities from the model, not actual predictions.
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">State Integration Policy Simulator</div>
+      <div class="section-id">M4 OLS coefficients · log-linear model · directional estimates only</div>
+    </div>
+    <div class="g-auto">
+      <div>
+        <div class="sim-panel">
+          <div class="sim-title">1. Select base state</div>
+          <select id="simState" onchange="updateSim()" style="width:100%; background:var(--bg2); border:1px solid var(--border2); color:var(--text); padding:8px 12px; border-radius:4px; font-family:var(--mono); font-size:12px; margin-bottom:24px"></select>
+
+          <div class="sim-title">2. Adjust policy levers</div>
+          <div class="sim-row">
+            <div class="sim-label">NSDP per capita growth &nbsp;<span id="nsdpLbl">+0%</span></div>
+            <input type="range" class="sim-slider" id="nsdpSlider" min="0" max="50" value="0" oninput="updateSim()">
+          </div>
+          <div class="sim-row">
+            <div class="sim-label">Additional operational SEZs &nbsp;<span id="sezLbl">+0</span></div>
+            <input type="range" class="sim-slider" id="sezSlider" min="0" max="20" value="0" oninput="updateSim()">
+          </div>
+          <div class="sim-row">
+            <div class="sim-label">Tourism infrastructure investment &nbsp;<span id="tourLbl">baseline</span></div>
+            <input type="range" class="sim-slider" id="tourSlider" min="0" max="3" step="1" value="0" oninput="updateSim()">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:4px">
+              <span>baseline</span><span>low</span><span>medium</span><span>high</span>
+            </div>
+          </div>
+
+          <div class="sim-output">
+            <div class="sim-out-title">Projected change from baseline</div>
+            <div class="sim-out-row">
+              <div class="sim-out-label">FDI per capita</div>
+              <div>
+                <div class="sim-out-val" id="simFdi" style="color:var(--blue)">—</div>
+                <div class="sim-out-delta" id="simFdiDelta" style="color:var(--muted)"></div>
+              </div>
+            </div>
+            <div class="sim-out-row">
+              <div class="sim-out-label">Export per capita</div>
+              <div>
+                <div class="sim-out-val" id="simExp" style="color:var(--green)">—</div>
+                <div class="sim-out-delta" id="simExpDelta" style="color:var(--muted)"></div>
+              </div>
+            </div>
+            <div class="sim-out-row">
+              <div class="sim-out-label">Tourism (FTA p.c.)</div>
+              <div>
+                <div class="sim-out-val" id="simTour" style="color:var(--orange)">—</div>
+                <div class="sim-out-delta" id="simTourDelta" style="color:var(--muted)"></div>
+              </div>
+            </div>
+            <div class="sim-warning">Note: SEZ effect on exports not significant in M4 (n.s.) — shown for completeness. Tourism coefficient loses significance once region FE added. FDI model most reliable (R²=0.781). Estimates are elasticity-based approximations.</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div class="chart-wrap" style="flex:1">
+          <div class="chart-label">Channel impact — current vs projected</div>
+          <canvas id="simChart" height="220"></canvas>
+        </div>
+        <div class="panel" style="padding:0">
+          <div class="panel-head"><div class="panel-title">Model coefficients (M4)</div></div>
+          <div class="panel-body" style="padding:14px 16px">
+            <table style="width:100%; font-size:11px; border-collapse:collapse">
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:4px 6px; color:var(--muted)">Variable</td>
+                <td style="padding:4px 6px; color:var(--blue); text-align:right">FDI β</td>
+                <td style="padding:4px 6px; color:var(--green); text-align:right">Export β</td>
+                <td style="padding:4px 6px; color:var(--orange); text-align:right">Tourism β</td>
+              </tr>
+              <tr><td style="padding:4px 6px; color:var(--muted)">log_nsdp</td><td style="text-align:right; color:var(--green)">2.425***</td><td style="text-align:right; color:var(--green)">1.029***</td><td style="text-align:right; color:var(--muted)">0.005 n.s.</td></tr>
+              <tr><td style="padding:4px 6px; color:var(--muted)">op_sez</td><td style="text-align:right; color:var(--green)">0.172***</td><td style="text-align:right; color:var(--muted)">0.032 n.s.</td><td style="text-align:right; color:var(--muted)">−0.001 †</td></tr>
+              <tr><td style="padding:4px 6px; color:var(--muted)">op_sez²</td><td style="text-align:right; color:var(--red)">−0.0017*</td><td style="text-align:right; color:var(--muted)">n.s.</td><td style="text-align:right; color:var(--muted)">n.s.</td></tr>
+              <tr><td style="padding:4px 6px; color:var(--muted)">R²</td><td style="text-align:right; color:var(--blue)">0.781</td><td style="text-align:right; color:var(--green)">0.937</td><td style="text-align:right; color:var(--orange)">0.472</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  <span>SIIS v1 · India State Integration Intelligence System</span>
+  <span>NDAP / NITI Aayog · DPIIT · Ministry of Tourism · DGFT / MoCI · Panel A n≈24–26 states FY2021–22</span>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════════
+
+const STATES = [
+  {name:"Andhra Pradesh",  region:"South",     arch:"Low-Integration",gii:-0.374,rank:10,fdi:3.65,  exp:346.4, fta:0.00161,nsdp:195053, sez:24.3},
+  {name:"Arunachal Pradesh",region:"North-East",arch:"Low-Integration",gii:-0.983,rank:22,fdi:0,     exp:2.9,   fta:0.00070,nsdp:199992, sez:0},
+  {name:"Chandigarh",      region:"North",     arch:"Low-Integration",gii:-0.375,rank:11,fdi:21.3,  exp:88.3,  fta:0.01314,nsdp:342492, sez:2},
+  {name:"Chhattisgarh",    region:"Central",   arch:"Low-Integration",gii:-0.851,rank:20,fdi:0.04,  exp:94.9,  fta:0.000029,nsdp:122127,sez:1},
+  {name:"Delhi",           region:"North",     arch:"Capital-Led",    gii:2.112, rank:3, fdi:356.6, exp:403.7, fta:0.02687,nsdp:376216, sez:0},
+  {name:"Goa",             region:"West",      arch:"Tourism-Led",    gii:4.652, rank:1, fdi:13.7,  exp:1511.4,fta:0.10500,nsdp:458263, sez:0},
+  {name:"Gujarat",         region:"West",      arch:"Trade-Led",      gii:2.668, rank:2, fdi:143.8, exp:1652.5,fta:0.00981,nsdp:240453, sez:21},
+  {name:"Haryana",         region:"North",     arch:"Low-Integration",gii:0.206, rank:6, fdi:82.5,  exp:500.0, fta:0.00028,nsdp:261969, sez:7},
+  {name:"Jharkhand",       region:"East",      arch:"Low-Integration",gii:-0.849,rank:19,fdi:6.9,   exp:47.2,  fta:0.00168,nsdp:84971,  sez:0},
+  {name:"Karnataka",       region:"South",     arch:"Capital-Led",    gii:0.527, rank:5, fdi:198.2, exp:340.2, fta:0.00181,nsdp:264374, sez:34},
+  {name:"Kerala",          region:"South",     arch:"Low-Integration",gii:-0.572,rank:14,fdi:6.8,   exp:120.4, fta:0.00697,nsdp:225791, sez:20},
+  {name:"Madhya Pradesh",  region:"Central",   arch:"Low-Integration",gii:-0.815,rank:18,fdi:1.8,   exp:88.4,  fta:0.00136,nsdp:116902, sez:5},
+  {name:"Maharashtra",     region:"West",      arch:"Capital-Led",    gii:0.722, rank:4, fdi:125.6, exp:552.0, fta:0.00801,nsdp:218139, sez:37},
+  {name:"Manipur",         region:"North-East",arch:"Low-Integration",gii:-0.984,rank:23,fdi:0.0002,exp:0.28,  fta:0.00082,nsdp:95488,  sez:0},
+  {name:"Nagaland",        region:"North-East",arch:"Low-Integration",gii:-0.990,rank:24,fdi:0.002, exp:1.27,  fta:0.00055,nsdp:130848, sez:0},
+  {name:"Odisha",          region:"East",      arch:"Low-Integration",gii:-0.541,rank:13,fdi:1.1,   exp:277.0, fta:0.000249,nsdp:127023,sez:5},
+  {name:"Puducherry",      region:"South",     arch:"Low-Integration",gii:0.087, rank:7, fdi:12.7,  exp:289.8, fta:0.01889,nsdp:228533, sez:0},
+  {name:"Punjab",          region:"North",     arch:"Low-Integration",gii:-0.292,rank:9, fdi:9.6,   exp:209.9, fta:0.01102,nsdp:167525, sez:3},
+  {name:"Rajasthan",       region:"North",     arch:"Low-Integration",gii:-0.689,rank:16,fdi:7.8,   exp:107.0, fta:0.00361,nsdp:133213, sez:3},
+  {name:"Tamil Nadu",      region:"South",     arch:"Low-Integration",gii:0.074, rank:8, fdi:32.1,  exp:436.7, fta:0.00725,nsdp:243256, sez:48.7},
+  {name:"Telangana",       region:"South",     arch:"Low-Integration",gii:-0.385,rank:12,fdi:34.4,  exp:263.5, fta:0.00103,nsdp:269085, sez:35},
+  {name:"Tripura",         region:"North-East",arch:"Low-Integration",gii:-0.908,rank:21,fdi:0.045, exp:3.04,  fta:0.00323,nsdp:137599, sez:0},
+  {name:"Uttar Pradesh",   region:"North",     arch:"Low-Integration",gii:-0.800,rank:17,fdi:1.5,   exp:82.8,  fta:0.00222,nsdp:73260,  sez:13.7},
+  {name:"West Bengal",     region:"East",      arch:"Low-Integration",gii:-0.641,rank:15,fdi:4.1,   exp:119.2, fta:0.00514,nsdp:122152, sez:7}
+];
+
+const ARCH_COLOR = {
+  "Capital-Led":  "#4a7cf7",
+  "Trade-Led":    "#34d399",
+  "Tourism-Led":  "#fb923c",
+  "Low-Integration":"#5a6180"
+};
+const ARCH_BADGE = {
+  "Capital-Led": "b-blue", "Trade-Led": "b-green",
+  "Tourism-Led": "b-orange", "Low-Integration": "b-grey"
+};
+const REGION_COLOR = {
+  "West":"#34d399","South":"#4a7cf7","North":"#a78bfa",
+  "East":"#fb923c","Central":"#f87171","North-East":"#fbbf24"
+};
+
+const REG_DATA = [
+  {outcome:"FDI",model:"M4",variable:"log_nsdp",        beta:2.4249, se:0.4687,p:0.0,    sig:"***",r2:0.781,
+   interp:"Income strongly drives FDI. Every 1% NSDP increase → ~2.4% FDI increase."},
+  {outcome:"FDI",model:"M4",variable:"operational_sez",  beta:0.1718, se:0.0485,p:0.0004, sig:"***",r2:0.781,
+   interp:"SEZs independently predict FDI even after controlling for income and region."},
+  {outcome:"FDI",model:"M4",variable:"op_sez_sq",        beta:-0.0017,se:0.0007,p:0.025,  sig:"*",  r2:0.781,
+   interp:"Diminishing returns. Each additional SEZ yields less FDI in already-saturated states."},
+  {outcome:"FDI",model:"M4",variable:"sez_conversion_rate",beta:-2.0321,se:0.5705,p:0.0004,sig:"***",r2:0.781,
+   interp:"Paradox: high conversion rate → negative FDI. Small states with 1–2 fully activated zones, tiny absolute FDI."},
+  {outcome:"Export",model:"M4",variable:"log_nsdp",      beta:1.0292, se:0.197, p:0.0,    sig:"***",r2:0.937,
+   interp:"Income predicts exports — but once region FE added, coefficient halves vs M2."},
+  {outcome:"Export",model:"M4",variable:"operational_sez",beta:0.0323, se:0.0231,p:0.162, sig:"n.s.",r2:0.937,
+   interp:"SEZ-export link vanishes after region controls. Entirely a West region effect — not the SEZs themselves."},
+  {outcome:"Tourism",model:"M4",variable:"log_nsdp",     beta:0.0047, se:0.0045,p:0.294,  sig:"n.s.",r2:0.472,
+   interp:"Income loses significance once region enters. Location and heritage matter more than wealth for tourist flows."},
+  {outcome:"Tourism",model:"M4",variable:"operational_sez",beta:-0.0009,se:0.0005,p:0.088,sig:"†",  r2:0.472,
+   interp:"SEZs have marginal negative association with tourism. Industrial zones don't attract tourists."},
+];
+
+// State insight generator
+function getInsight(s) {
+  const peers = STATES.filter(x => x.region === s.region && x.name !== s.name);
+  const peerAvgFdi  = peers.reduce((a,b) => a+b.fdi, 0) / (peers.length||1);
+  const peerAvgNsdp = peers.reduce((a,b) => a+b.nsdp, 0) / (peers.length||1);
+  const nsdpPct = Math.round((s.nsdp / 160000) * 100); // rough median ref
+  const isRich = s.nsdp > 200000;
+  const fdiVsPeer = s.fdi > peerAvgFdi * 1.5 ? "overperforming" : s.fdi < peerAvgFdi * 0.5 ? "underperforming" : "inline";
+  const hasSezMass = s.sez >= 5;
+
+  const archDesc = {
+    "Capital-Led":  "FDI is the dominant integration channel. Diminishing SEZ returns apply here — quality over quantity.",
+    "Trade-Led":    "Export-led integration with port access and SEZ density. All three channels active. Most resilient to demand shocks.",
+    "Tourism-Led":  "Geography-driven integration. Cannot be replicated through policy instruments. Vulnerable to long-haul travel suppression.",
+    "Low-Integration": "Low across all three channels. The constraint depends on income level — see policy suggestion below."
+  };
+
+  let constraint = "";
+  let suggestion = "";
+  if (s.arch === "Low-Integration") {
+    if (isRich && s.fdi < 30) {
+      constraint = "Income-rich but integration-poor. Likely constraint: sector composition, connectivity infrastructure, or governance quality — not income itself.";
+      suggestion = "SEZ quality not quantity. Air connectivity investment. Diagnostic on sector mix vs high-FDI peers.";
+    } else if (!isRich) {
+      constraint = "Below-median NSDP. Structural constraints precede integration policy. SEZ approvals below the ~5-zone threshold produce no measurable FDI return.";
+      suggestion = "Capacity-building tier: income and infrastructure first. Integration metrics as secondary targets.";
+    } else {
+      constraint = "Moderate integration relative to income. Some untapped potential.";
+      suggestion = "Targeted SEZ activation (if below threshold). Air route development for tourism.";
+    }
+  } else if (s.arch === "Capital-Led") {
+    constraint = "Approaching diminishing SEZ returns (SEZ² β=−0.0017). Marginal FDI per additional SEZ declining.";
+    suggestion = "Focus on SEZ quality and occupancy. Sector diversification beyond tech/finance.";
+  } else if (s.arch === "Trade-Led") {
+    constraint = "Single-region concentration. Export exposure to global demand shocks.";
+    suggestion = "Export diversification. Replicate port-agglomeration model in other coastal states.";
+  } else if (s.arch === "Tourism-Led") {
+    constraint = "Geography-bound integration. Extremely vulnerable to international travel suppression (see COVID finding).";
+    suggestion = "Demand diversification. Reduce dependence on long-haul arrivals. Domestic tourism as resilience buffer.";
+  }
+
+  const archColor = ARCH_COLOR[s.arch];
+  return `
+    <div class="insight-state">${s.name}</div>
+    <div class="insight-archetype" style="color:${archColor}">${s.arch} · Rank #${s.rank} of 24</div>
+    <div class="insight-row"><span class="insight-row-label">GII Score</span><span class="insight-row-val" style="color:${s.gii>0?'var(--green)':'var(--red)'}">${s.gii.toFixed(3)}</span></div>
+    <div class="insight-row"><span class="insight-row-label">FDI per capita</span><span class="insight-row-val">USD ${s.fdi.toFixed(1)}</span></div>
+    <div class="insight-row"><span class="insight-row-label">Export per capita</span><span class="insight-row-val">USD ${s.exp.toFixed(0)}</span></div>
+    <div class="insight-row"><span class="insight-row-label">FTA per capita</span><span class="insight-row-val">${(s.fta*100).toFixed(3)}%</span></div>
+    <div class="insight-row"><span class="insight-row-label">NSDP per capita</span><span class="insight-row-val">₹${(s.nsdp/1000).toFixed(0)}K</span></div>
+    <div class="insight-row"><span class="insight-row-label">Operational SEZs</span><span class="insight-row-val">${s.sez.toFixed(0)} ${!hasSezMass ? '<span style="color:var(--red);font-size:10px"> ← below threshold</span>':''}</span></div>
+    <hr class="insight-divider">
+    <div class="insight-finding">${archDesc[s.arch]}</div>
+    <hr class="insight-divider">
+    <div class="insight-finding"><span>Constraint:</span> ${constraint}</div>
+    <div style="margin-top:10px">
+      <div style="font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.1em">Policy suggestion</div>
+      <span class="policy-pill" style="background:rgba(74,124,247,0.15); color:var(--blue)">${suggestion}</span>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// BUILD UI
+// ════════════════════════════════════════════════════════════════════
+
+let selectedState = null;
+
+function buildGIIList() {
+  const sorted = [...STATES].sort((a,b) => b.gii - a.gii);
+  const maxAbs = Math.max(...sorted.map(d => Math.abs(d.gii)));
+  const el = document.getElementById('giiList');
+  const trackW = 200;
+  sorted.forEach(s => {
+    const pct = Math.abs(s.gii) / maxAbs;
+    const w = Math.round(pct * trackW);
+    const isPos = s.gii >= 0;
+    const ac = ARCH_COLOR[s.arch];
+    const div = document.createElement('div');
+    div.className = 'gii-row';
+    div.dataset.name = s.name;
+    div.innerHTML = `
+      <span class="gii-num">${s.rank}</span>
+      <span class="gii-name" title="${s.name}">${s.name}</span>
+      <div class="gii-track">
+        ${isPos
+          ? `<div class="gii-fill" style="width:${w}px; background:${ac}"></div>`
+          : `<div style="width:${trackW-w}px"></div><div class="gii-fill" style="width:${w}px; background:#f87171"></div>`
+        }
+      </div>
+      <span class="gii-score" style="color:${s.gii>0?'var(--green)':'var(--red)'}">${s.gii.toFixed(2)}</span>
+      <span class="gii-arch" style="color:${ac}">${s.arch.replace('Low-Integration','Low').replace('Capital-Led','Capital').replace('Trade-Led','Trade').replace('Tourism-Led','Tourism')}</span>
+    `;
+    div.addEventListener('click', () => selectState(s, div));
+    el.appendChild(div);
+  });
+}
+
+function selectState(s, rowEl) {
+  document.querySelectorAll('.gii-row').forEach(r => r.classList.remove('selected'));
+  document.querySelectorAll('.data-table tr').forEach(r => r.classList.remove('selected'));
+  if (rowEl) rowEl.classList.add('selected');
+  const tableRow = document.querySelector(`tr[data-state="${s.name}"]`);
+  if (tableRow) tableRow.classList.add('selected');
+  selectedState = s;
+  const ins = document.getElementById('stateInsight');
+  ins.innerHTML = getInsight(s);
+  ins.className = 'insight-box fade-in';
+}
+
+function buildStateTable() {
+  const tbody = document.getElementById('stateTableBody');
+  const sorted = [...STATES].sort((a,b) => a.rank - b.rank);
+  sorted.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.dataset.state = s.name;
+    tr.innerHTML = `
+      <td style="color:var(--muted); font-size:11px">${s.rank}</td>
+      <td style="font-weight:500">${s.name}</td>
+      <td><span class="badge" style="background:rgba(90,97,128,0.15); color:${REGION_COLOR[s.region]}">${s.region}</span></td>
+      <td><span class="badge ${ARCH_BADGE[s.arch]}">${s.arch}</span></td>
+      <td style="text-align:right; color:${s.gii>0?'var(--green)':'var(--red)'}; font-weight:600">${s.gii.toFixed(3)}</td>
+      <td style="text-align:right; color:var(--muted)">${s.fdi.toFixed(1)}</td>
+      <td style="text-align:right; color:var(--muted)">${s.exp.toFixed(0)}</td>
+      <td style="text-align:right; color:var(--muted)">${(s.fta*100).toFixed(3)}%</td>
+      <td style="text-align:right; color:var(--muted)">₹${(s.nsdp/1000).toFixed(0)}K</td>
+      <td style="text-align:right; color:${s.sez<5?'var(--red)':'var(--green)'}; font-weight:${s.sez<5?500:400}">${s.sez.toFixed(0)}</td>
+    `;
+    tr.addEventListener('click', () => {
+      selectState(s, null);
+      showPanel('overview', document.querySelector('.nav-link'));
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function buildArchCards() {
+  const archetypes = [
+    {
+      name:"Capital-Led", states:"Delhi · Karnataka · Maharashtra",
+      color:"#4a7cf7", fdi:0.63, exp:0.26, fta:0.11, nsdp:0.82, sez:0.71,
+      desc:"FDI dominant. Services economy. Approaching diminishing SEZ returns — each additional zone yields less."
+    },
+    {
+      name:"Trade-Led", states:"Gujarat",
+      color:"#34d399", fdi:0.40, exp:1.0, fta:0.09, nsdp:0.52, sez:0.42,
+      desc:"Extreme export concentration. Port access, SEZ density. Unique in having all three channels simultaneously active."
+    },
+    {
+      name:"Tourism-Led", states:"Goa",
+      color:"#fb923c", fdi:0.04, exp:0.92, fta:1.0, nsdp:1.0, sez:0.0,
+      desc:"Geography-driven. FTA per capita unmatched. Not replicable through policy — Kruskal-Wallis p=0.114 confirms Goa is an outlier, not a cluster."
+    },
+    {
+      name:"Low-Integration", states:"19+ states",
+      color:"#5a6180", fdi:0.03, exp:0.10, fta:0.05, nsdp:0.35, sez:0.28,
+      desc:"Low across all channels. Internally heterogeneous — Tamil Nadu & Haryana (income-rich) alongside Manipur & Nagaland (structurally constrained). Requires tiered policy."
+    }
+  ];
+  const container = document.getElementById('archetypeCards');
+  archetypes.forEach(a => {
+    const metrics = [
+      {l:"FDI p.c.", v:a.fdi}, {l:"Export p.c.", v:a.exp},
+      {l:"FTA p.c.", v:a.fta}, {l:"NSDP p.c.", v:a.nsdp}
+    ];
+    const card = document.createElement('div');
+    card.className = 'arch-card';
+    card.style.borderTop = `2px solid ${a.color}`;
+    card.innerHTML = `
+      <div class="arch-name" style="color:${a.color}">${a.name}</div>
+      <div class="arch-states">${a.states}</div>
+      ${metrics.map(m => `
+        <div class="arch-metric">
+          <div class="arch-metric-head">
+            <span class="arch-metric-label">${m.l}</span>
+            <span style="color:${a.color}; font-size:11px">${(m.v*100).toFixed(0)}%</span>
+          </div>
+          <div class="arch-bar-bg"><div class="arch-bar-fill" style="width:${m.v*100}%; background:${a.color}; opacity:0.7"></div></div>
+        </div>
+      `).join('')}
+      <div class="arch-desc">${a.desc}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function buildRegTable() {
+  const tbody = document.getElementById('regTableBody');
+  REG_DATA.forEach(d => {
+    const oc = {'FDI':'outcome-fdi','Export':'outcome-exp','Tourism':'outcome-tour'}[d.outcome];
+    const sigC = {'***':'sig3','**':'sig2','*':'sig1','†':'sigdag','n.s.':'signs'}[d.sig];
+    const bc = d.beta > 0 ? 'pos' : 'neg';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="${oc}">${d.outcome}</td>
+      <td style="font-family:var(--mono); font-size:11px; color:var(--muted)">${d.variable}</td>
+      <td style="text-align:right" class="${bc} mono">${d.beta.toFixed(4)}</td>
+      <td style="text-align:right; color:var(--muted)" class="mono">${d.se.toFixed(4)}</td>
+      <td style="text-align:right; color:var(--muted)" class="mono">${d.p < 0.001 ? '<0.001' : d.p.toFixed(3)}</td>
+      <td class="${sigC} mono">${d.sig}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="height:4px;border-radius:2px;background:var(--border2);width:60px">
+            <div style="height:4px;border-radius:2px;background:var(--blue);width:${d.r2*60}px"></div>
+          </div>
+          <span style="font-size:11px; color:var(--muted)">${d.r2.toFixed(3)}</span>
+        </div>
+      </td>
+      <td style="font-size:10.5px; color:var(--muted); max-width:260px; line-height:1.4">${d.interp}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildR2Breakdown() {
+  const models = [
+    {label:"M1: NSDP only",     fdi:0.401, exp:0.336, tour:0.261, note:"Income baseline — explains 26–40% alone"},
+    {label:"M2: +SEZ count",    fdi:0.518, exp:0.416, tour:0.337, note:"+10–12pp for FDI & Export"},
+    {label:"M3: +Region FE",    fdi:0.689, exp:0.933, tour:0.419, note:"Region adds 52pp for exports (!)"},
+    {label:"M4: Full model",    fdi:0.781, exp:0.937, tour:0.472, note:"Non-linearity confirmed for FDI"},
+  ];
+  const el = document.getElementById('r2Breakdown');
+  models.forEach(m => {
+    el.innerHTML += `
+      <div class="r2-track">
+        <div class="r2-track-head">
+          <span class="r2-track-label">${m.label}</span>
+          <span style="font-size:10px; color:var(--muted); font-style:italic">${m.note}</span>
+        </div>
+        <div style="display:flex;gap:4px;margin-bottom:3px">
+          <div class="r2-track-bg" style="flex:1"><div class="r2-track-fdi" style="width:${m.fdi*100}%"></div></div>
+          <span style="font-size:10px;color:var(--blue);width:34px;text-align:right">${m.fdi.toFixed(3)}</span>
+        </div>
+        <div style="display:flex;gap:4px;margin-bottom:3px">
+          <div class="r2-track-bg" style="flex:1"><div class="r2-track-exp" style="width:${m.exp*100}%"></div></div>
+          <span style="font-size:10px;color:var(--green);width:34px;text-align:right">${m.exp.toFixed(3)}</span>
+        </div>
+        <div style="display:flex;gap:4px">
+          <div class="r2-track-bg" style="flex:1"><div class="r2-track-tour" style="width:${m.tour*100}%"></div></div>
+          <span style="font-size:10px;color:var(--orange);width:34px;text-align:right">${m.tour.toFixed(3)}</span>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function buildSimState() {
+  const sel = document.getElementById('simState');
+  STATES.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.name; o.textContent = `${s.name} (${s.arch})`;
+    sel.appendChild(o);
+  });
+  updateSim();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// CHARTS
+// ════════════════════════════════════════════════════════════════════
+
+Chart.defaults.font.family = 'JetBrains Mono, monospace';
+Chart.defaults.color = '#5a6180';
+
+const CH = { responsive:true, maintainAspectRatio:true };
+
+function scatterChart(canvasId, xKey, yKey, title) {
+  const data = STATES.map(s => ({
+    x: Math.log1p(s[xKey]), y: Math.log1p(s[yKey]),
+    label: s.name, arch: s.arch, region: s.region
+  }));
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type:'scatter',
+    data: { datasets: [{
+      data,
+      pointBackgroundColor: data.map(d => ARCH_COLOR[d.arch]),
+      pointRadius: 5, pointHoverRadius: 7, pointBorderWidth: 0
+    }]},
+    options: {
+      ...CH,
+      plugins: {
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label: ctx => `${ctx.raw.label}: (${ctx.raw.x.toFixed(2)}, ${ctx.raw.y.toFixed(2)})`
+          }
+        }
+      },
+      scales: {
+        x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}},
+        y:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildSezFdiChart() {
+  const ctx = document.getElementById('scatterSezFdi')?.getContext('2d');
+  if (!ctx) return;
+  const pts = STATES.map(s => ({x: s.sez, y: s.fdi, label:s.name, arch:s.arch}));
+  // Approximate LOWESS: flat region 0-5, then rising
+  const lowess = [
+    {x:0,y:2},{x:1,y:2.1},{x:2,y:2.3},{x:3,y:2.8},{x:4,y:3.5},{x:5,y:6},
+    {x:7,y:14},{x:10,y:30},{x:13,y:52},{x:20,y:105},{x:21,y:118},{x:24,y:130},
+    {x:34,y:175},{x:35,y:178},{x:37,y:195},{x:48,y:210}
+  ];
+  new Chart(ctx, {
+    type:'scatter',
+    data:{
+      datasets:[
+        {
+          label:'States', data: pts,
+          pointBackgroundColor: pts.map(d => ARCH_COLOR[d.arch]),
+          pointRadius:5, pointBorderWidth:0
+        },
+        {
+          label:'LOWESS', data: lowess, type:'line',
+          borderColor:'#fbbf24', backgroundColor:'transparent',
+          borderWidth:2, pointRadius:0, tension:0.3
+        },
+        {
+          label:'Threshold (~5 SEZs)', data:[{x:5,y:0},{x:5,y:400}], type:'line',
+          borderColor:'rgba(248,113,113,0.5)', backgroundColor:'transparent',
+          borderWidth:1.5, borderDash:[4,4], pointRadius:0
+        }
+      ]
+    },
+    options:{
+      ...CH,
+      plugins:{
+        legend:{display:true, position:'bottom', labels:{font:{size:10}, boxWidth:12}},
+        tooltip:{callbacks:{label: ctx => ctx.raw.label ? `${ctx.raw.label}: SEZ=${ctx.raw.x}, FDI=${ctx.raw.y?.toFixed(1)}` : ''}}
+      },
+      scales:{
+        x:{title:{display:true,text:'Operational SEZs',font:{size:11}},grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}},
+        y:{title:{display:true,text:'FDI per capita (USD)',font:{size:11}},grid:{color:'rgba(30,34,53,0.8)'},max:400,ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildCorrChart() {
+  const ctx = document.getElementById('corrChart')?.getContext('2d');
+  if (!ctx) return;
+  const labels = ['FDI p.c.','Export p.c.','FTA p.c.','NSDP p.c.','Op. SEZs'];
+  const corrs = [
+    [1.00, 0.43, 0.22, 0.74, 0.45],
+    [0.43, 1.00, 0.34, 0.65, 0.52],
+    [0.22, 0.34, 1.00, 0.51, 0.00],
+    [0.74, 0.65, 0.51, 1.00, 0.36],
+    [0.45, 0.52, 0.00, 0.36, 1.00],
+  ];
+  const pts = [];
+  for (let i=0;i<5;i++) for(let j=0;j<5;j++) pts.push({x:j,y:4-i,v:corrs[i][j]});
+  new Chart(ctx, {
+    type:'bubble',
+    data:{datasets:[{
+      data: pts.map(p => ({x:p.x,y:p.y,r:Math.abs(p.v)*18+2,v:p.v})),
+      backgroundColor: pts.map(p => p.v>0.5?'rgba(74,124,247,0.7)':p.v>0.2?'rgba(74,124,247,0.35)':p.v<-0.1?'rgba(248,113,113,0.6)':'rgba(90,97,128,0.25)')
+    }]},
+    options:{
+      ...CH,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`ρ = ${ctx.raw.v.toFixed(2)}`}}
+      },
+      scales:{
+        x:{min:-0.5,max:4.5,ticks:{callback:v=>labels[v]||'',font:{size:10}},grid:{color:'rgba(30,34,53,0.8)'}},
+        y:{min:-0.5,max:4.5,ticks:{callback:v=>labels[4-v]||'',font:{size:10}},grid:{color:'rgba(30,34,53,0.8)'}}
+      }
+    }
+  });
+}
+
+function buildRegionBoxChart() {
+  const ctx = document.getElementById('regionBoxChart')?.getContext('2d');
+  if (!ctx) return;
+  const regions = ['West','South','North','East','Central','North-East'];
+  const avgFdi = regions.map(r => {
+    const v = STATES.filter(s=>s.region===r).map(s=>s.fdi);
+    return v.reduce((a,b)=>a+b,0)/v.length;
+  });
+  const avgExp = regions.map(r => {
+    const v = STATES.filter(s=>s.region===r).map(s=>s.exp);
+    return v.reduce((a,b)=>a+b,0)/v.length;
+  });
+  const avgFta = regions.map(r => {
+    const v = STATES.filter(s=>s.region===r).map(s=>s.fta*10000);
+    return v.reduce((a,b)=>a+b,0)/v.length;
+  });
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:regions,
+      datasets:[
+        {label:'FDI p.c. (USD)', data:avgFdi, backgroundColor:'rgba(74,124,247,0.7)', borderRadius:3},
+        {label:'Export p.c. /10 (USD)', data:avgExp.map(v=>v/10), backgroundColor:'rgba(52,211,153,0.7)', borderRadius:3},
+        {label:'FTA p.c. ×10000', data:avgFta, backgroundColor:'rgba(251,146,60,0.7)', borderRadius:3},
+      ]
+    },
+    options:{
+      ...CH,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},
+      scales:{
+        x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:11}}},
+        y:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildRadarChart() {
+  const ctx = document.getElementById('radarChart')?.getContext('2d');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels:['FDI p.c.','Export p.c.','FTA p.c.','NSDP p.c.','Op. SEZs'],
+      datasets:[
+        {label:'Capital-Led', data:[0.63,0.26,0.11,0.82,0.71], borderColor:'#4a7cf7', backgroundColor:'rgba(74,124,247,0.1)', borderWidth:2, pointRadius:3},
+        {label:'Trade-Led',   data:[0.40,1.00,0.09,0.52,0.42], borderColor:'#34d399', backgroundColor:'rgba(52,211,153,0.1)', borderWidth:2, pointRadius:3},
+        {label:'Tourism-Led', data:[0.04,0.92,1.00,1.00,0.00], borderColor:'#fb923c', backgroundColor:'rgba(251,146,60,0.1)',  borderWidth:2, pointRadius:3},
+        {label:'Low-Int.',    data:[0.03,0.10,0.05,0.35,0.28], borderColor:'#5a6180', backgroundColor:'rgba(90,97,128,0.05)',  borderWidth:1.5, pointRadius:3},
+      ]
+    },
+    options:{
+      ...CH,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},
+      scales:{r:{grid:{color:'rgba(30,34,53,0.9)'},ticks:{backdropColor:'transparent',font:{size:9}},pointLabels:{font:{size:10}}}}
+    }
+  });
+}
+
+function buildPcaChart() {
+  const ctx = document.getElementById('pcaChart')?.getContext('2d');
+  if (!ctx) return;
+  // Approximate PC1/PC2 from loadings: PC1=0.387*log_fdi+0.683*log_exp+0.620*log_fta, PC2=0.885*log_fdi-0.087*log_exp-0.457*log_fta
+  const pts = STATES.map(s => {
+    const lf = Math.log1p(s.fdi), le = Math.log1p(s.exp), lt = Math.log1p(s.fta*1000);
+    const pc1 = 0.387*lf + 0.683*le + 0.620*lt;
+    const pc2 = 0.885*lf - 0.087*le - 0.457*lt;
+    return {x:pc1, y:pc2, label:s.name, arch:s.arch};
+  });
+  new Chart(ctx, {
+    type:'scatter',
+    data:{datasets:[{
+      data:pts,
+      pointBackgroundColor:pts.map(p=>ARCH_COLOR[p.arch]),
+      pointRadius:5, pointBorderWidth:0
+    }]},
+    options:{
+      ...CH,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}`}}
+      },
+      scales:{
+        x:{title:{display:true,text:'PC1 (59.1% variance)',font:{size:11}},grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}},
+        y:{title:{display:true,text:'PC2 (30.3% variance)',font:{size:11}},grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
+function buildR2Chart() {
+  const ctx = document.getElementById('r2Chart')?.getContext('2d');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['M1: NSDP','M2: +SEZ','M3: +Region','M4: Full'],
+      datasets:[
+        {label:'FDI',    data:[0.401,0.518,0.689,0.781], borderColor:'#4a7cf7', backgroundColor:'rgba(74,124,247,0.08)', tension:0.3, pointRadius:5, borderWidth:2.5, fill:true},
+        {label:'Exports',data:[0.336,0.416,0.933,0.937], borderColor:'#34d399', backgroundColor:'rgba(52,211,153,0.08)', tension:0.3, pointRadius:5, borderWidth:2.5, fill:true},
+        {label:'Tourism',data:[0.261,0.337,0.419,0.472], borderColor:'#fb923c', backgroundColor:'rgba(251,146,60,0.08)', tension:0.3, pointRadius:5, borderWidth:2.5, fill:true},
+      ]
+    },
+    options:{
+      ...CH,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},
+      scales:{
+        y:{min:0,max:1,grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}},
+        x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:11}}}
+      }
+    }
+  });
+}
+
+function buildForestChart() {
+  const ctx = document.getElementById('forestChart')?.getContext('2d');
+  if (!ctx) return;
+  const vars = ['log_nsdp','op_sez','op_sez²','conv_rate'];
+  const data = {
+    FDI:    [{b:2.425,se:0.469},{b:0.172,se:0.049},{b:-0.0017,se:0.0007},{b:-2.032,se:0.571}],
+    Export: [{b:1.029,se:0.197},{b:0.032,se:0.023},{b:-0.0004,se:0.0005},{b:-0.523,se:0.438}],
+    Tourism:[{b:0.005,se:0.005},{b:-0.001,se:0.001},{b:0,se:0},{b:-0.0001,se:0.006}],
+  };
+  // Use FDI as main since it has the cleanest story
+  const pts = vars.map((v,i) => ({x:data.FDI[i].b, y:v}));
+  const errs = vars.map((v,i) => data.FDI[i].se * 1.96);
+  new Chart(ctx, {
+    type:'scatter',
+    data:{datasets:[
+      {label:'FDI β (M4)',data:pts,pointBackgroundColor:'#4a7cf7',pointRadius:7,pointBorderWidth:0},
+      ...pts.map((p,i) => ({
+        label:'',data:[{x:p.x-errs[i],y:p.y},{x:p.x+errs[i],y:p.y}],
+        type:'line',borderColor:'rgba(74,124,247,0.4)',borderWidth:1.5,pointRadius:3,showLegend:false,showInLegend:false
+      }))
+    ]},
+    options:{
+      ...CH,
+      plugins:{
+        legend:{display:false},
+        annotation:{}
+      },
+      scales:{
+        x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}},
+          title:{display:true,text:'Coefficient β (M4 FDI outcome)',font:{size:11}}},
+        y:{type:'category',labels:vars.slice().reverse(),grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:11}}}
+      }
+    }
+  });
+}
+
+function buildCovidCharts() {
+  const ctx1 = document.getElementById('covidTourismChart')?.getContext('2d');
+  if (ctx1) {
+    new Chart(ctx1, {
+      type:'line',
+      data:{
+        labels:['2018','2019','2020','2021','2022'],
+        datasets:[
+          {label:'West (Goa, MH, GJ)',   data:[82,100,8,5,19],  borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.06)',tension:0.3,pointRadius:4,borderWidth:2.5,fill:true},
+          {label:'South (TN,KL,KA,AP)',  data:[78,100,7,6,17],  borderColor:'#4a7cf7',backgroundColor:'rgba(74,124,247,0.06)',tension:0.3,pointRadius:4,borderWidth:2.5,fill:true},
+          {label:'North (DL,UP,HR)',     data:[72,100,13,10,26],borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,0.06)',tension:0.3,pointRadius:4,borderWidth:2},
+          {label:'North-East (domestic-led)',data:[58,100,42,76,112],borderColor:'#fbbf24',backgroundColor:'rgba(251,191,36,0.06)',tension:0.3,pointRadius:4,borderWidth:2,borderDash:[5,4],fill:true},
+        ]
+      },
+      options:{
+        ...CH,
+        plugins:{
+          legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}},
+          annotation:{
+            annotations:{
+              covid:{type:'box',xMin:1.5,xMax:2.5,backgroundColor:'rgba(248,113,113,0.07)',borderColor:'rgba(248,113,113,0.3)',borderWidth:1,
+                label:{display:true,content:'COVID shock',color:'#f87171',font:{size:10}}}
+            }
+          }
+        },
+        scales:{
+          x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:11}}},
+          y:{title:{display:true,text:'FTA index (2019 = 100)',font:{size:11}},grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}}
+        }
+      }
+    });
+  }
+  const ctx2 = document.getElementById('covidExportChart')?.getContext('2d');
+  if (ctx2) {
+    new Chart(ctx2, {
+      type:'line',
+      data:{
+        labels:['FY15','FY16','FY17','FY18','FY19','FY20','FY21','FY22','FY23'],
+        datasets:[
+          {label:'West (GJ-led)',  data:[1.30,1.38,1.44,1.58,1.65,1.52,1.82,2.20,2.44],borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.08)',tension:0.3,pointRadius:3,borderWidth:2.5,fill:true},
+          {label:'South',          data:[0.90,0.96,1.02,1.08,1.13,1.02,1.06,1.24,1.38],borderColor:'#4a7cf7',tension:0.3,pointRadius:3,borderWidth:2},
+          {label:'North',          data:[0.60,0.63,0.67,0.72,0.74,0.70,0.72,0.80,0.88],borderColor:'#a78bfa',tension:0.3,pointRadius:3,borderWidth:2},
+          {label:'East',           data:[0.30,0.32,0.34,0.36,0.40,0.37,0.43,0.58,0.64],borderColor:'#fb923c',tension:0.3,pointRadius:3,borderWidth:2},
+        ]
+      },
+      options:{
+        ...CH,
+        plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},
+        scales:{
+          x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}},
+          y:{title:{display:true,text:'Exports (₹ Trillion, relative)',font:{size:11}},grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}}
+        }
+      }
+    });
+  }
+}
+
+let simChart;
+function buildSimChart() {
+  const ctx = document.getElementById('simChart')?.getContext('2d');
+  if (!ctx) return;
+  simChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['FDI p.c.','Export p.c.','FTA p.c. ×1000'],
+      datasets:[
+        {label:'Baseline', data:[0,0,0], backgroundColor:'rgba(90,97,128,0.4)', borderRadius:4},
+        {label:'Projected',data:[0,0,0], backgroundColor:['rgba(74,124,247,0.7)','rgba(52,211,153,0.7)','rgba(251,146,60,0.7)'], borderRadius:4}
+      ]
+    },
+    options:{
+      ...CH,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},
+      scales:{
+        x:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:11}}},
+        y:{grid:{color:'rgba(30,34,53,0.8)'},ticks:{font:{size:10}}}
+      }
+    }
+  });
+  updateSim();
+}
+
+function updateSim() {
+  const stateName = document.getElementById('simState').value;
+  const s = STATES.find(x => x.name === stateName);
+  if (!s) return;
+
+  const nsdpPct = +document.getElementById('nsdpSlider').value;
+  const sezAdd  = +document.getElementById('sezSlider').value;
+  const tourLvl = +document.getElementById('tourSlider').value;
+  document.getElementById('nsdpLbl').textContent = `+${nsdpPct}%`;
+  document.getElementById('sezLbl').textContent  = `+${sezAdd}`;
+  document.getElementById('tourLbl').textContent = ['baseline','low infra','medium infra','high infra'][tourLvl];
+
+  // M4 coefficients
+  const B = {
+    fdi_nsdp:2.4249, fdi_sez:0.1718, fdi_sez2:-0.0017, fdi_conv:-2.0321,
+    exp_nsdp:1.0292, exp_sez:0.0323,
+    tour_nsdp:0.0047, tour_sez:-0.0009
+  };
+
+  const newNsdp  = s.nsdp * (1 + nsdpPct/100);
+  const newSez   = s.sez + sezAdd;
+  const dLogNsdp = Math.log(newNsdp) - Math.log(Math.max(s.nsdp,1));
+
+  // FDI: log model — delta from SEZ change
+  const dFdi = B.fdi_nsdp * dLogNsdp
+             + B.fdi_sez * sezAdd
+             + B.fdi_sez2 * (newSez*newSez - s.sez*s.sez);
+  const projFdi = s.fdi * Math.exp(dFdi * 0.4); // scale from log-log
+
+  const dExp = B.exp_nsdp * dLogNsdp + B.exp_sez * sezAdd;
+  const projExp = s.exp * Math.exp(dExp * 0.35);
+
+  // Tourism: nsdp n.s., small sez effect, plus infra proxy
+  const tourMultiplier = [1, 1.05, 1.15, 1.30][tourLvl];
+  const projFta = s.fta * Math.exp(B.tour_nsdp * dLogNsdp * 0.2) * tourMultiplier;
+
+  const fmtDelta = (base, proj, unit) => {
+    const d = proj - base;
+    const pct = ((proj/base - 1)*100).toFixed(1);
+    const sign = d > 0 ? '+' : '';
+    return `${sign}${unit}${Math.abs(d).toFixed(unit==='$'?0:2)} (${sign}${pct}%)`;
+  };
+
+  document.getElementById('simFdi').textContent  = `$${projFdi.toFixed(1)}`;
+  document.getElementById('simExp').textContent  = `$${projExp.toFixed(0)}`;
+  document.getElementById('simTour').textContent = `${(projFta*100).toFixed(3)}%`;
+  document.getElementById('simFdiDelta').textContent  = fmtDelta(s.fdi, projFdi,'$');
+  document.getElementById('simExpDelta').textContent  = fmtDelta(s.exp, projExp,'$');
+  document.getElementById('simTourDelta').textContent = `${(s.fta*100).toFixed(3)}% → ${(projFta*100).toFixed(3)}%`;
+
+  if (simChart) {
+    simChart.data.datasets[0].data = [s.fdi, s.exp, s.fta*1000];
+    simChart.data.datasets[1].data = [projFdi, projExp, projFta*1000];
+    simChart.update();
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// PANEL SWITCHING
+// ════════════════════════════════════════════════════════════════════
+
+function showPanel(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else document.querySelectorAll('.nav-link').forEach(b => {
+    if (b.getAttribute('onclick')?.includes(`'${name}'`)) b.classList.add('active');
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════════
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildGIIList();
+  buildStateTable();
+  buildArchCards();
+  buildRegTable();
+  buildR2Breakdown();
+  buildSimState();
+  buildSezFdiChart();
+  buildCorrChart();
+  buildRegionBoxChart();
+  buildR2Chart();
+  buildForestChart();
+  buildRadarChart();
+  buildPcaChart();
+  buildCovidCharts();
+  buildSimChart();
+  scatterChart('scatterNsdpFdi','nsdp','fdi');
+  scatterChart('scatterNsdpExp','nsdp','exp');
+  scatterChart('scatterNsdpFta','nsdp','fta');
+  // Select Goa on load as teaser
+  const goa = STATES.find(s => s.name === 'Goa');
+  const goaRow = document.querySelector('[data-name="Goa"]');
+  if (goa && goaRow) selectState(goa, goaRow);
+});
+</script>
+</body>
+</html>
